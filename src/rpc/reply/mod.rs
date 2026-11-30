@@ -40,13 +40,17 @@ pub struct RpcErrorInfo {
 /// validate/commit-check replies contain unclosed `<routing-engine>` elements
 /// (a device bug). If the strict parse fails with a parse error and the reply
 /// contains a recognizable cluster commit-check result, the parser attempts
-/// only the missing `routing-engine` closures, then re-parses. Well-formed
+/// only the missing `routing-engine` closures, then re-parses. A Junos Evolved
+/// bare-text failure (`protocol: <tag>\nerror: <message>` directly inside
+/// `<rpc-reply>`) is likewise rewritten into an `<rpc-error>`. Well-formed
 /// replies are unaffected (no repair attempt unless strict parsing fails).
 pub fn parse_rpc_reply(xml: &str, expected_message_id: &str) -> Result<RpcReply, RpcError> {
     match parser::parse_strict(xml, expected_message_id) {
         Ok(reply) => Ok(reply),
         Err(original @ RpcError::ParseError(_)) => {
-            let Some(repaired) = repair::repair_cluster_commit_check(xml) else {
+            let Some(repaired) = repair::repair_cluster_commit_check(xml)
+                .or_else(|| repair::repair_bare_text_error(xml))
+            else {
                 return Err(original);
             };
             match parser::parse_strict(&repaired, expected_message_id) {
@@ -1327,5 +1331,43 @@ mod tests {
             };
             assert_eq!(returned, original, "{namespace}");
         }
+    }
+
+    const EVO_BARE_TEXT_ERROR: &str = "<rpc-reply xmlns=\"urn:ietf:params:xml:ns:netconf:base:1.0\" xmlns:junos=\"http://xml.juniper.net/junos/25.4X300-D40.2-EVO/junos\" message-id=\"1\">\nprotocol: operation-failed\nerror: the l2cpd-service subsystem is not running\n</rpc-reply>\n";
+
+    #[test]
+    fn evo_bare_text_failure_becomes_server_error() {
+        let err = parse_rpc_reply(EVO_BARE_TEXT_ERROR, "1").unwrap_err();
+        let RpcError::ServerError(server_error) = err else {
+            panic!("expected ServerError, got {err:?}");
+        };
+        assert_eq!(server_error.tag, ErrorTag::OperationFailed);
+        assert_eq!(
+            server_error.message,
+            "the l2cpd-service subsystem is not running"
+        );
+    }
+
+    #[test]
+    fn other_bare_text_still_fails_strictly() {
+        for body in [
+            "hello world",
+            "protocol: operation-failed",
+            "a: b\nnot an error\n",
+        ] {
+            let xml = format!("<rpc-reply message-id=\"1\">\n{body}\n</rpc-reply>");
+            let err = parse_rpc_reply(&xml, "1").unwrap_err();
+            assert!(matches!(err, RpcError::ParseError(_)), "{body}: {err:?}");
+        }
+    }
+
+    #[test]
+    fn bare_json_reply_becomes_escaped_output() {
+        let xml = "<rpc-reply message-id=\"1\">\n{\n \"a\" : \"x<y&z\"\n}\n</rpc-reply>";
+        let RpcReply::Data(data) = parse_rpc_reply(xml, "1").unwrap() else {
+            panic!("expected Data");
+        };
+        assert!(data.starts_with("<output>{"), "{data}");
+        assert!(data.contains("x&lt;y&amp;z"), "{data}");
     }
 }

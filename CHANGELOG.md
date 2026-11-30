@@ -2,6 +2,15 @@
 
 Release notes for `rustnetconf`, `rustnetconf-cli`, and `rustnetconf-yang`. See the [README](README.md) for current usage.
 
+## What's New in v0.19.4
+
+**Fix: two Junos replies whose body is bare text now parse instead of failing with `RpcError::ParseError`.**
+
+- When a CLI service is down, Junos OS Evolved answers a `<command>` with bare text and no element: `protocol: operation-failed` then `error: <message>` (for example `show lldp neighbors` with "the l2cpd-service subsystem is not running"). That exact shape now becomes `RpcError::ServerError` carrying the device's message.
+- A `<command format="json">` reply is a JSON document as bare text. It now parses as `<output>` holding that text, escaped, so callers get the JSON back.
+
+Any other bare-text body still fails strictly. No API change.
+
 ## `rustnetconf-cli` 0.5.4
 
 **Requires `rustnetconf` 0.19.3 and ships its lockfile.** 0.5.3's packaged lockfile still pinned `rustnetconf` 0.19.1, so `cargo install --locked rustnetconf-cli` missed the two reply-parser fixes since: Junos's extra elements inside `<rpc-error>` (0.19.2), and the Junos OS Evolved `<output>` hint beside `<ok/>` on commit (0.19.3). Without them, any warning or error from a Junos device in non-RFC mode, and a commit that changes the host name on an SRX440 running Junos OS Evolved, failed with `RpcError::ParseError`.
