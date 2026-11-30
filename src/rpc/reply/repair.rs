@@ -325,6 +325,53 @@ fn event_allowed_outside_root(event: &Event<'_>, root_state: DocumentRootState) 
         }
 }
 
+/// Rewrite Junos bare-text reply bodies the strict parser refuses.
+///
+/// A body that is a JSON document (`<command format="json">`) is wrapped in an
+/// escaped `<output>`. Otherwise this rewrites a Junos Evolved text-format
+/// failure into a real `<rpc-error>`.
+///
+/// When a CLI service behind a `<command format="text">` RPC is down (for
+/// example `show lldp neighbors` with `the l2cpd-service subsystem is not
+/// running`), Junos OS Evolved replies with bare text and no child element:
+/// `<rpc-reply ...>\nprotocol: operation-failed\nerror: <message>\n</rpc-reply>`.
+/// Only that exact shape is rewritten: no child elements, a first line
+/// `<type>: <tag>`, and a second line `error: <message>`. Anything else
+/// returns `None` so the strict parse error stands.
+pub(super) fn repair_bare_text_error(xml: &str) -> Option<String> {
+    let open_end = xml.find("<rpc-reply")?;
+    let tag_end = open_end + xml[open_end..].find('>')?;
+    if xml[open_end..tag_end].ends_with('/') {
+        return None;
+    }
+    let close = xml.rfind("</rpc-reply>")?;
+    let (head, body, tail) = (&xml[..=tag_end], &xml[tag_end + 1..close], &xml[close..]);
+    if !head[..open_end].trim().is_empty() || !tail[12..].trim().is_empty() {
+        return None;
+    }
+    // `<command format="json">` replies carry the JSON document as bare text.
+    if body.trim_start().starts_with(['{', '[']) {
+        let json = quick_xml::escape::escape(body.trim());
+        return Some(format!("{head}<output>{json}</output>{tail}"));
+    }
+    if body.contains('<') {
+        return None;
+    }
+    let mut lines = body.lines().map(str::trim).filter(|line| !line.is_empty());
+    let (error_type, tag) = lines.next()?.split_once(": ")?;
+    let message = lines.next()?.strip_prefix("error: ")?;
+    let is_word =
+        |word: &str| !word.is_empty() && word.chars().all(|c| c.is_ascii_lowercase() || c == '-');
+    if !is_word(error_type) || !is_word(tag) || lines.next().is_some() {
+        return None;
+    }
+    let message = quick_xml::escape::escape(message);
+    Some(format!(
+        "{head}<rpc-error><error-type>{error_type}</error-type><error-tag>{tag}</error-tag>\
+         <error-severity>error</error-severity><error-message>{message}</error-message></rpc-error>{tail}"
+    ))
+}
+
 pub(super) fn repair_cluster_commit_check(xml: &str) -> Option<String> {
     let mut reader = Reader::from_str(xml);
     reader.config_mut().check_end_names = false;
