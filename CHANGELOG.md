@@ -2,6 +2,10 @@
 
 Release notes for `rustnetconf`, `rustnetconf-cli`, and `rustnetconf-yang`. See the [README](README.md) for current usage.
 
+## What's New in v0.19.5
+
+**Fix: the 0.19.4 bare-text repair now accepts a prefixed root.** cSRX answers `<command format="json">` with `<nc:rpc-reply xmlns:nc=…>` around the bare JSON, which 0.19.4 only matched as `<rpc-reply`, so it still failed with `RpcError::ParseError`. The repair now takes the root's own name (`rpc-reply` or `<prefix>:rpc-reply`), matches its close tag, and gives a synthesized `<rpc-error>` the same prefix. No API change.
+
 ## What's New in v0.19.4
 
 **Fix: two Junos replies whose body is bare text now parse instead of failing with `RpcError::ParseError`.**
