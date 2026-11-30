@@ -339,14 +339,25 @@ fn event_allowed_outside_root(event: &Event<'_>, root_state: DocumentRootState) 
 /// `<type>: <tag>`, and a second line `error: <message>`. Anything else
 /// returns `None` so the strict parse error stands.
 pub(super) fn repair_bare_text_error(xml: &str) -> Option<String> {
-    let open_end = xml.find("<rpc-reply")?;
+    let open_end = xml.len() - xml.trim_start().len();
+    let name = xml[open_end..]
+        .strip_prefix('<')?
+        .split(|c: char| c.is_whitespace() || c == '>' || c == '/')
+        .next()?;
+    // cSRX prefixes the root (`<nc:rpc-reply>`); the synthesized error must
+    // carry the same prefix to stay in the NETCONF namespace.
+    let prefix = name.strip_suffix("rpc-reply")?;
+    if !(prefix.is_empty() || prefix.ends_with(':')) {
+        return None;
+    }
     let tag_end = open_end + xml[open_end..].find('>')?;
     if xml[open_end..tag_end].ends_with('/') {
         return None;
     }
-    let close = xml.rfind("</rpc-reply>")?;
+    let close_tag = format!("</{name}>");
+    let close = xml.rfind(&close_tag)?;
     let (head, body, tail) = (&xml[..=tag_end], &xml[tag_end + 1..close], &xml[close..]);
-    if !head[..open_end].trim().is_empty() || !tail[12..].trim().is_empty() {
+    if !tail[close_tag.len()..].trim().is_empty() {
         return None;
     }
     // `<command format="json">` replies carry the JSON document as bare text.
@@ -367,8 +378,9 @@ pub(super) fn repair_bare_text_error(xml: &str) -> Option<String> {
     }
     let message = quick_xml::escape::escape(message);
     Some(format!(
-        "{head}<rpc-error><error-type>{error_type}</error-type><error-tag>{tag}</error-tag>\
-         <error-severity>error</error-severity><error-message>{message}</error-message></rpc-error>{tail}"
+        "{head}<{prefix}rpc-error><{prefix}error-type>{error_type}</{prefix}error-type>\
+         <{prefix}error-tag>{tag}</{prefix}error-tag><{prefix}error-severity>error</{prefix}error-severity>\
+         <{prefix}error-message>{message}</{prefix}error-message></{prefix}rpc-error>{tail}"
     ))
 }
 

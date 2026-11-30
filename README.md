@@ -1,4 +1,4 @@
-<!-- mechub-version: v0.19.4 -->
+<!-- mechub-version: v0.19.5 -->
 
 <p align="center">
   <picture>
@@ -26,9 +26,9 @@ Async NETCONF client library, YANG code generation, vendor profiles, connection 
 
 Built on [tokio](https://tokio.rs), [russh](https://crates.io/crates/russh), and [rustls](https://crates.io/crates/rustls) — pure Rust, no OpenSSL, no libssh2.
 
-> **Latest release — [v0.19.4](https://github.com/mechubsec/rustnetconf/releases/tag/v0.19.4)** (2026-11-30): two Junos bare-text replies now parse: a Junos OS Evolved `protocol: … / error: …` failure becomes `RpcError::ServerError`, and a `<command format="json">` reply becomes `<output>` text. No API change.
-> On crates.io: `rustnetconf` 0.19.4 · `rustnetconf-cli` 0.5.4 · `rustnetconf-yang` 0.6.0.
-> See [CHANGELOG.md](CHANGELOG.md#whats-new-in-v0194) for release notes.
+> **Latest release — [v0.19.5](https://github.com/mechubsec/rustnetconf/releases/tag/v0.19.5)** (2026-11-30): the 0.19.4 bare-text repair now also handles a prefixed root (`<nc:rpc-reply>`, as cSRX sends), so `<command format="json">` on cSRX parses. No API change.
+> On crates.io: `rustnetconf` 0.19.5 · `rustnetconf-cli` 0.5.4 · `rustnetconf-yang` 0.6.0.
+> See [CHANGELOG.md](CHANGELOG.md#whats-new-in-v0195) for release notes.
 
 ## Install
 

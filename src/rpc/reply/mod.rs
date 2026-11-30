@@ -1370,4 +1370,31 @@ mod tests {
         assert!(data.starts_with("<output>{"), "{data}");
         assert!(data.contains("x&lt;y&amp;z"), "{data}");
     }
+
+    /// cSRX prefixes the root (`<nc:rpc-reply xmlns:nc=...>`).
+    #[test]
+    fn prefixed_root_bare_replies_are_repaired() {
+        let open =
+            "<nc:rpc-reply xmlns:nc=\"urn:ietf:params:xml:ns:netconf:base:1.0\" message-id=\"1\">";
+        let xml = format!("{open}\n{{\n \"a\" : \"x<y\"\n}}\n</nc:rpc-reply>\n");
+        let RpcReply::Data(data) = parse_rpc_reply(&xml, "1").unwrap() else {
+            panic!("expected Data");
+        };
+        assert!(data.contains("x&lt;y"), "{data}");
+
+        let xml = format!(
+            "{open}\nprotocol: operation-failed\nerror: the l2cpd-service subsystem is not running\n</nc:rpc-reply>"
+        );
+        let err = parse_rpc_reply(&xml, "1").unwrap_err();
+        let RpcError::ServerError(server_error) = err else {
+            panic!("expected ServerError, got {err:?}");
+        };
+        assert_eq!(server_error.tag, ErrorTag::OperationFailed);
+
+        let mismatched = format!("{open}\n{{}}\n</rpc-reply>");
+        assert!(matches!(
+            parse_rpc_reply(&mismatched, "1"),
+            Err(RpcError::ParseError(_))
+        ));
+    }
 }
