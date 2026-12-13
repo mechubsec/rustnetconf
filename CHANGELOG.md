@@ -2,6 +2,10 @@
 
 Release notes for `rustnetconf`, `rustnetconf-cli`, and `rustnetconf-yang`. See the [README](README.md) for current usage.
 
+## What's New in v0.19.7
+
+**Dependency: `russh` 0.65 to 0.66.** The requirement is now `>=0.66.1, <0.67`, so rustnetconf resolves in the same graph as crates that need 0.66 (for example mecmcp 0.39). russh 0.66 feature-gates its algorithms, so the AES CBC/CTR/GCM ciphers, DH and ECDH key exchange, ML-KEM, ECDSA and RSA keys, encrypted keys and SHA-1 are listed explicitly to keep the negotiable set unchanged. The preferred-algorithm lists are untouched. The `aws-lc-rs` backend stays; the graph still has no `ring`. `key-rsa` pulls in `rsa` 0.10.0, which RUSTSEC-2023-0071 does not affect (cargo-audit and cargo-deny are clean, no ignore needed). No public API change (no russh or ssh-key type is exposed).
+
 ## What's New in v0.19.6
 
 **Dependency: SSH and `known_hosts` move from `ring` to `aws-lc-rs`.** `russh` is built with its `aws-lc-rs` backend and the direct `ring` dependency is replaced by `aws-lc-rs` (SHA-256 fingerprints, HMAC-SHA1 for hashed `known_hosts`). The graph no longer contains `ring`, matching the TLS transport, which already used aws-lc. No API change; the SSH algorithm set is unchanged. Trade-off: `aws-lc-sys` (vendored C) is now linked for every build, not only `tls`.
