@@ -1,4 +1,4 @@
-<!-- mechub-version: v0.19.6 -->
+<!-- mechub-version: v0.19.7 -->
 
 <p align="center">
   <picture>
@@ -26,8 +26,8 @@ Async NETCONF client library, YANG code generation, vendor profiles, connection 
 
 Built on [tokio](https://tokio.rs), [russh](https://crates.io/crates/russh), and [rustls](https://crates.io/crates/rustls) — pure Rust, no OpenSSL, no libssh2.
 
-> **Latest release — [v0.19.6](https://github.com/mechubsec/rustnetconf/releases/tag/v0.19.6)** (2026-12-13): SSH now uses the `aws-lc-rs` backend, so the dependency graph no longer contains `ring`. No API or algorithm change.
-> On crates.io: `rustnetconf` 0.19.6 · `rustnetconf-cli` 0.5.4 · `rustnetconf-yang` 0.6.0.
+> **Latest release — [v0.19.7](https://github.com/mechubsec/rustnetconf/releases/tag/v0.19.7)** (2026-12-13): built on `russh` 0.66 so it resolves alongside other crates that require 0.66. No API or algorithm change.
+> On crates.io: `rustnetconf` 0.19.7 · `rustnetconf-cli` 0.5.4 · `rustnetconf-yang` 0.6.0.
 > See [CHANGELOG.md](CHANGELOG.md#whats-new-in-v0196) for release notes.
 
 ## Install

@@ -9,8 +9,9 @@
 #
 # RUSTSEC-2023-0071 (Marvin Attack, `rsa`) was ignored here until russh 0.62.
 # It is gone from the graph, not merely tolerated: russh gates `rsa` behind a
-# non-default feature and we build with `default-features = false`, so
-# `grep '^name = "rsa"' Cargo.lock` and `cargo tree -i rsa` both come up empty.
+# non-default feature. russh 0.66 needs `key-rsa` (RSA host/user keys), which
+# pulls `rsa` 0.10.0; that release is not affected by the advisory, so there is
+# still nothing to suppress.
 #
 # Deliberately not left in place "just in case". A suppression for an advisory
 # that cannot fire is a loaded gun: were a future bump to pull `rsa` back in,

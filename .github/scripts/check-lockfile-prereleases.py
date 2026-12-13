@@ -24,6 +24,9 @@ ALLOWED_PRERELEASES = {
     # russh 0.63.x and 0.64.x still exact-pin this RC. A newer 0.7.0-rc.N
     # is the same line; a different prerelease line is not.
     "ssh-key": re.compile(r"^0\.7\.0-rc\.\d+$"),
+    # russh 0.66 also pulls these two RCs through ssh-key.
+    "ssh-cipher": re.compile(r"^0\.4\.0-rc\.\d+$"),
+    "ssh-encoding": re.compile(r"^0\.4\.0-rc\.\d+$"),
 }
 
 PACKAGE_NAME = re.compile(r'^name = "([^"]+)"$', re.M)
