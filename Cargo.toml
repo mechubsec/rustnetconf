@@ -10,7 +10,7 @@ unsafe_code = "forbid"
 
 [package]
 name = "rustnetconf"
-version = "0.19.5"
+version = "0.19.6"
 edition = "2021"
 rust-version = "1.89"
 authors = ["fastrevmd-lab"]
@@ -32,8 +32,8 @@ strict-validation = ["roxmltree"]
 [dependencies]
 # 1.54.1, not "1": RUSTSEC-2026-0386 (AsyncFd I/O-safety unsoundness).
 tokio = { version = "1.54.1", features = ["full"] }
-russh = { version = ">=0.65, <0.66", default-features = false, features = ["flate2", "ring"] }
-ring = "0.17"
+russh = { version = ">=0.65, <0.66", default-features = false, features = ["flate2", "aws-lc-rs"] }
+aws-lc-rs = "1"
 base64ct = { version = "1", features = ["std"] }
 quick-xml = "0.42"
 thiserror = "2"
@@ -47,12 +47,9 @@ rustls = { version = "0.23.46", optional = true, default-features = false, featu
 # `rustls/aws_lc_rs`, so left at its defaults it silently overrides the
 # `default-features = false` above and the provider choice stops being ours.
 #
-# TLS keeps aws-lc while SSH moves to ring, because ring's default provider has
-# neither `X25519MLKEM768` nor `ECDSA_NISTP521_SHA512` -- measured, see
-# `src/transport/tls.rs`. `tls` is a non-default feature, so the common build is
-# ring-only and gets the whole saving; only a caller who opts into
-# NETCONF-over-TLS pays for aws-lc, and they get post-quantum key exchange and
-# P-521 for it.
+# SSH (russh) and TLS both use aws-lc-rs, so the graph carries no `ring`
+# (the consumer, rustjunosmcp, bans it). TLS needs aws-lc for
+# `X25519MLKEM768` and `ECDSA_NISTP521_SHA512`, which ring's provider lacks.
 tokio-rustls = { version = "0.26", optional = true, default-features = false, features = [
     "logging",
     "tls12",
