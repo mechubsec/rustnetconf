@@ -4,23 +4,15 @@
 //! byte-stream read/write access to the TLS socket. Supports both server-only
 //! and mutual TLS authentication.
 //!
-//! # Why TLS keeps aws-lc while SSH moved to ring
+//! # Why TLS uses aws-lc
 //!
-//! #77 moved this crate off `aws-lc-rs` to drop ~68 MB of vendored C and 2.2 MB
-//! of binary. The SSH transport and `known_hosts` now use `ring`. **TLS does
-//! not**, and the reason is measured rather than assumed:
+//! SSH and `known_hosts` also use `aws-lc-rs`, so the build carries no `ring`.
+//! For TLS the provider is also load-bearing, measured rather than assumed:
 //!
 //! | | `ring` | `aws-lc-rs` |
 //! |---|---|---|
 //! | kx groups | X25519, secp256r1, secp384r1 | the same **plus `X25519MLKEM768`** |
 //! | ECDSA P-521 | absent | `ECDSA_NISTP521_SHA512` |
-//!
-//! Moving TLS to ring would silently drop hybrid post-quantum key exchange and
-//! P-521 certificates. Neither is something a tool that talks to network
-//! infrastructure should lose without saying so, and the saving does not justify
-//! it: `tls` is a **non-default** feature, so the ordinary build is ring-only and
-//! already gets the full reduction. Only a caller who opts into
-//! NETCONF-over-TLS links aws-lc, and they get those capabilities for it.
 //!
 //! `aws_lc_provider_keeps_ml_kem_and_p521` asserts the aws-lc side of that
 //! table, so if the provider ever loses either capability the rationale above
@@ -204,7 +196,7 @@ fn build_client_config(config: &TlsConfig) -> Result<rustls::ClientConfig, Trans
 
     // `builder_with_provider`, not `builder()`. The bare builder infers its
     // provider from rustls' enabled features, and Cargo unions features across
-    // the graph: with `ring` in the build for SSH and a downstream enabling
+    // the graph: with `ring` possibly in the build via another crate and a downstream enabling
     // default `rustls`/`tokio-rustls`, two providers are compiled in, the bare
     // builder cannot choose, and it panics before any connection is attempted.
     // Naming the provider makes the choice ours and unification irrelevant.

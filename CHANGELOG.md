@@ -2,6 +2,10 @@
 
 Release notes for `rustnetconf`, `rustnetconf-cli`, and `rustnetconf-yang`. See the [README](README.md) for current usage.
 
+## What's New in v0.19.6
+
+**Dependency: SSH and `known_hosts` move from `ring` to `aws-lc-rs`.** `russh` is built with its `aws-lc-rs` backend and the direct `ring` dependency is replaced by `aws-lc-rs` (SHA-256 fingerprints, HMAC-SHA1 for hashed `known_hosts`). The graph no longer contains `ring`, matching the TLS transport, which already used aws-lc. No API change; the SSH algorithm set is unchanged. Trade-off: `aws-lc-sys` (vendored C) is now linked for every build, not only `tls`.
+
 ## What's New in v0.19.5
 
 **Fix: the 0.19.4 bare-text repair now accepts a prefixed root.** cSRX answers `<command format="json">` with `<nc:rpc-reply xmlns:nc=…>` around the bare JSON, which 0.19.4 only matched as `<rpc-reply`, so it still failed with `RpcError::ParseError`. The repair now takes the root's own name (`rpc-reply` or `<prefix>:rpc-reply`), matches its close tag, and gives a synthesized `<rpc-error>` the same prefix. No API change.
