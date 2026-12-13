@@ -1,4 +1,4 @@
-<!-- mechub-version: v0.19.6 -->
+<!-- mechub-version: v0.19.5 -->
 
 <p align="center">
   <picture>
