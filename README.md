@@ -675,5 +675,5 @@ Contributions welcome! See [ARCHITECTURE.md](ARCHITECTURE.md) for the codebase d
     <img src="docs/assets/mechub-mark-light.svg" width="28" alt="">
   </picture><br>
   <sub><code>a mechub project</code> · deterministic decides · the model explains · a human approves<br>
-  <a href="https://github.com/fastrevmd-lab">github.com/fastrevmd-lab</a></sub>
+  <a href="https://github.com/mechubsec">github.com/mechubsec</a></sub>
 </p>
