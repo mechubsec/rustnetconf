@@ -1,23 +1,24 @@
 <!-- mechub-version: v0.19.7 -->
 
+<p align="center"><img src="docs/assets/mechub-mark.svg" width="64" alt="mechub mark"></p>
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mechub-mark.svg">
-    <img src="docs/assets/mechub-mark-light.svg" width="72" alt="mechub mark">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/core-axiom.svg">
+    <img src="docs/assets/core-axiom-light.svg" width="604" alt="Core axiom: Deterministic decides. The model explains. A human approves.">
   </picture>
 </p>
 
 <h1 align="center">rustnetconf</h1>
 
-<p align="center"><strong>A Rust network automation platform</strong><br>
-<em>a mechub project — sovereign network-security automation</em></p>
+<p align="center">a mechub project — a Rust network automation platform</p>
 
 <p align="center">
-  <a href="https://crates.io/crates/rustnetconf"><img alt="crates.io — rustnetconf" src="https://img.shields.io/crates/v/rustnetconf.svg?label=rustnetconf&color=0D9488"></a>
-  <a href="https://crates.io/crates/rustnetconf-cli"><img alt="crates.io — rustnetconf-cli" src="https://img.shields.io/crates/v/rustnetconf-cli.svg?label=rustnetconf-cli&color=262B38"></a>
-  <a href="https://crates.io/crates/rustnetconf-yang"><img alt="crates.io — rustnetconf-yang" src="https://img.shields.io/crates/v/rustnetconf-yang.svg?label=rustnetconf-yang&color=262B38"></a>
+  <a href="https://crates.io/crates/rustnetconf"><img alt="crates.io — rustnetconf" src="https://img.shields.io/crates/v/rustnetconf.svg?label=rustnetconf&color=BA3909"></a>
+  <a href="https://crates.io/crates/rustnetconf-cli"><img alt="crates.io — rustnetconf-cli" src="https://img.shields.io/crates/v/rustnetconf-cli.svg?label=rustnetconf-cli&color=393834"></a>
+  <a href="https://crates.io/crates/rustnetconf-yang"><img alt="crates.io — rustnetconf-yang" src="https://img.shields.io/crates/v/rustnetconf-yang.svg?label=rustnetconf-yang&color=393834"></a>
   <a href="https://github.com/mechubsec/rustnetconf/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mechubsec/rustnetconf/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="#license"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-262B38.svg"></a>
+  <a href="#license"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-393834.svg"></a>
 </p>
 
 > **Unofficial / community project.** This repository is an independent, community-driven project. It is not affiliated with, endorsed by, sponsored by, or supported by Hewlett Packard Enterprise or Juniper Networks. "HPE", "Juniper", "SRX", "JUNOS", "Security Director" and "Juniper Mist" are trademarks of their respective owners and are used here only to describe what this software interoperates with. Please direct support and licensing questions about those products to the respective vendors.
@@ -670,10 +671,7 @@ Contributions welcome! See [ARCHITECTURE.md](ARCHITECTURE.md) for the codebase d
 ---
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mechub-mark.svg">
-    <img src="docs/assets/mechub-mark-light.svg" width="28" alt="">
-  </picture><br>
-  <sub><code>a mechub project</code> · deterministic decides · the model explains · a human approves<br>
+  <img src="docs/assets/mechub-mark.svg" width="28" alt=""><br>
+  <sub><code>a mechub project</code><br>
   <a href="https://github.com/mechubsec">github.com/mechubsec</a></sub>
 </p>
