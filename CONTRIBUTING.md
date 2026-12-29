@@ -52,7 +52,7 @@ python3 .github/scripts/check-lockfile-prereleases.py
 
 ### Integration tests
 
-`integration_vsrx` and `integration_vendor_pool` (under `tests/`) talk to a real Junos device and are gated behind `RUSTNETCONF_TEST_VSRX_HOST`. They're no-ops in hosted CI and not required for a normal contribution — skip them unless you have lab access. Never point them at a production device, and never commit real hostnames, credentials, or device output from a run against real hardware; use the existing fixtures.
+`integration_vsrx` and `integration_vendor_pool` (under `tests/`) talk to a real Junos device and are gated behind `RUSTNETCONF_TEST_VSRX_HOST`. Set `RUSTNETCONF_TEST_VSRX_REQUIRED=1` when a run is meant to reach a device, so that a skipped test fails and names its reason. They're no-ops in hosted CI and not required for a normal contribution — skip them unless you have lab access. Never point them at a production device, and never commit real hostnames, credentials, or device output from a run against real hardware; use the existing fixtures.
 
 ### If you touch `rustnetconf-yang`'s models
 
@@ -62,6 +62,52 @@ python3 .github/scripts/check-lockfile-prereleases.py
 cargo run -p rustnetconf-yang --features regenerate --bin codegen
 git diff --exit-code -- rustnetconf-yang/src/generated.rs   # should be empty after a regenerate
 ```
+
+#### Using a system libyang2
+
+The `bundled` feature, still in `default`, now compiles libyang2 from source
+when regenerating. It is inert unless `regenerate` is also enabled. To use a
+system libyang2 instead (~44 MB of build artifacts saved), opt out:
+
+```bash
+cargo run -p rustnetconf-yang --no-default-features --features regenerate --bin codegen
+```
+
+**This path needs a libyang providing `libyang.so.3`** — SONAME 3, not
+SONAME 2. The two are binary-incompatible.
+
+The reason still matters, even though the risk is now maintainer-only:
+`libyang2-sys` probes for `libyang` with no version constraint and falls
+back to a bare `-lyang`, while the bindings it ships are generated against
+SONAME 3. An ABI-2 library would therefore link without complaint and then
+feed the generator wrong struct offsets while it walks libyang's C types —
+silent undefined behaviour during code generation rather than a build
+failure.
+
+**We do not verify this for you, and the build says so.** Checking it
+properly means knowing which file `-lyang` actually resolves to, which
+depends on `-L` ordering, symlink targets, platform library naming, and —
+because the generator is a host binary — on host rather than target settings
+when cross-compiling. libyang exposes no runtime soversion accessor through
+these bindings to settle it. A check that guessed and reported "OK" would be
+worse than none, so the build emits a warning stating the ABI was not
+verified and leaves the responsibility with you.
+
+Check the **soname**, not the package version:
+
+```bash
+ls $(pkg-config --variable=libdir libyang)/libyang.so.*   # want libyang.so.3
+```
+
+`pkg-config --modversion libyang` is *not* the right check. libyang carries
+a project version and a soversion that deliberately disagree — the release
+vendored here is `LIBYANG_VERSION 2.2.8` with `LIBYANG_MAJOR_SOVERSION 3`,
+and `libyang.pc` publishes the former. Gating on the package version rejects
+exactly the library you want.
+
+Without any system libyang on the linker path, the build fails with `unable
+to find library -lyang`. That and the explicit ABI error are both expected
+outcomes — install a libyang providing SONAME 3, or stay on `bundled`.
 
 ## Commit and PR conventions
 
