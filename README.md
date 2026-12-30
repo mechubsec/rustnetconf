@@ -99,7 +99,7 @@ use rustnetconf::{Client, Datastore};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut client = Client::connect("10.0.0.1:830")
         .username("admin")
-        .key_file("~/.ssh/id_ed25519")
+        .key_file("/home/admin/.ssh/id_ed25519")
         .host_key_verification(HostKeyVerification::Fingerprint("SHA256:...".into()))
         .connect()
         .await?;

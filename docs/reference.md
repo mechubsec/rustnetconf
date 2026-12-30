@@ -138,7 +138,7 @@ use rustnetconf::{Client, Datastore};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut client = Client::connect("10.0.0.1:830")
         .username("admin")
-        .key_file("~/.ssh/id_ed25519")
+        .key_file("/home/admin/.ssh/id_ed25519")
         .connect()
         .await?;
 
@@ -305,7 +305,7 @@ let pool = DevicePool::builder()
     .add_device("spine-01", DeviceConfig {
         host: "10.0.0.1:830".into(),
         username: "admin".into(),
-        auth: SshAuth::KeyFile { path: "~/.ssh/id_ed25519".into(), passphrase: None },
+        auth: SshAuth::KeyFile { path: "/home/admin/.ssh/id_ed25519".into(), passphrase: None },
         vendor: None, // auto-detect
     })
     .build();
@@ -366,7 +366,7 @@ let config = conn.get_config(Datastore::Running).await?;
 | Method | Transport | Builder API |
 |--------|-----------|-------------|
 | Password | SSH | `.password("secret")` |
-| Key file | SSH | `.key_file("~/.ssh/id_ed25519")` |
+| Key file | SSH | `.key_file("/home/admin/.ssh/id_ed25519")` |
 | SSH agent | SSH | `.ssh_agent()` |
 | Server-only TLS | TLS | `TlsConfig { ca_cert, .. }` |
 | Mutual TLS (mTLS) | TLS | `TlsConfig { client_cert, client_key, .. }` |
