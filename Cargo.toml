@@ -10,7 +10,7 @@ unsafe_code = "forbid"
 
 [package]
 name = "rustnetconf"
-version = "0.19.7"
+version = "0.19.8"
 edition = "2021"
 rust-version = "1.89"
 authors = ["fastrevmd-lab"]
@@ -32,10 +32,10 @@ strict-validation = ["roxmltree"]
 [dependencies]
 # 1.54.1, not "1": RUSTSEC-2026-0386 (AsyncFd I/O-safety unsoundness).
 tokio = { version = "1.54.1", features = ["full"] }
-# russh 0.66 feature-gates what 0.65 always built in; this is the 0.66 default
-# set (minus key-mldsa), identical to mecmcp's, so the negotiable algorithm set
-# is unchanged. key-rsa pulls `rsa` 0.10 (not affected by RUSTSEC-2023-0071).
-russh = { version = ">=0.66.1, <0.67", default-features = false, features = [
+# russh feature-gates its algorithms; this is the 0.66 default set (minus
+# key-mldsa), identical to mecmcp's. The kex list is set explicitly in
+# transport/ssh.rs. key-rsa pulls `rsa` 0.10 (not affected by RUSTSEC-2023-0071).
+russh = { version = ">=0.67.1, <0.68", default-features = false, features = [
     "flate2", "aws-lc-rs",
     "cipher-aes-cbc", "cipher-aes-ctr", "cipher-aes-gcm",
     "kex-dh", "kex-ecdh", "kex-mlkem", "kex-mlkem-nistp",

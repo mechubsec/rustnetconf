@@ -2,6 +2,14 @@
 
 Release notes for `rustnetconf`, `rustnetconf-cli`, and `rustnetconf-yang`. See the [README](README.md) for current usage.
 
+## What's New in v0.19.8
+
+**Security: moves to russh 0.67.1 (`>=0.67.1, <0.68`).** Client-side fixes in that release: a server-opened channel is now rejected instead of being accepted and never freed (GHSA-m769-ww2m-fh88), a changed host key on rekey is now refused (GHSA-2g9f-8rqf-xc75), and unsolicited GSSAPI replies end the session (GHSA-m368-c43x-645j). The receive window is now refilled as data is read rather than on receipt.
+
+No public API change. The negotiable algorithm set is unchanged: russh dropped `diffie-hellman-group15-sha512` to `group18-sha512` from its defaults, but rustnetconf sets its own key exchange list and still offers `group16-sha512` and `group14-sha256`. `ssh-key` moves from a release candidate to 0.7.1.
+
+A consumer that also depends on russh, directly or through another crate, needs 0.67 there too to share one copy.
+
 ## What's New in v0.19.7
 
 **Dependency: `russh` 0.65 to 0.66.** The requirement is now `>=0.66.1, <0.67`, so rustnetconf resolves in the same graph as crates that need 0.66 (for example mecmcp 0.39). russh 0.66 feature-gates its algorithms, so the AES CBC/CTR/GCM ciphers, DH and ECDH key exchange, ML-KEM, ECDSA and RSA keys, encrypted keys and SHA-1 are listed explicitly to keep the negotiable set unchanged. The preferred-algorithm lists are untouched. The `aws-lc-rs` backend stays; the graph still has no `ring`. `key-rsa` pulls in `rsa` 0.10.0, which RUSTSEC-2023-0071 does not affect (cargo-audit and cargo-deny are clean, no ignore needed). No public API change (no russh or ssh-key type is exposed).
