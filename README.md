@@ -1,4 +1,4 @@
-<!-- mechub-version: v0.19.8 -->
+<!-- mechub-version: v0.19.9 -->
 
 <p align="center"><img src="docs/assets/mechub-mark.svg" width="64" alt="mechub mark"></p>
 
