@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
 """Fail CI if Cargo.lock contains unexpected prerelease crate versions.
 
-Accepted until ssh-key 0.7.0 is stable (issue #64): russh exact-pins
-ssh-key 0.7.0-rc.*, and no stable 0.7.x exists on crates.io. argon2 0.6
-and blake2 0.11 are already stable; they must not reappear as RCs.
-
 Build metadata after '+' is ignored so WASI versions such as
 `0.4.0+wasi-0.3.0-rc-...` are not treated as Cargo prereleases.
 
-Exit condition: ssh-key 0.7.0 stable lands AND russh depends on it.
-Then delete the allowlist below, drop this job if it becomes a no-op,
-and close #64.
+To accept a prerelease, add it to ALLOWED_PRERELEASES with the reason and
+the condition for removing it.
 """
 
 from __future__ import annotations
@@ -20,14 +15,8 @@ import re
 import sys
 from pathlib import Path
 
-ALLOWED_PRERELEASES = {
-    # russh 0.63.x and 0.64.x still exact-pin this RC. A newer 0.7.0-rc.N
-    # is the same line; a different prerelease line is not.
-    "ssh-key": re.compile(r"^0\.7\.0-rc\.\d+$"),
-    # russh 0.66 also pulls these two RCs through ssh-key.
-    "ssh-cipher": re.compile(r"^0\.4\.0-rc\.\d+$"),
-    "ssh-encoding": re.compile(r"^0\.4\.0-rc\.\d+$"),
-}
+# Crate name -> regex the core version must fully match.
+ALLOWED_PRERELEASES: dict[str, re.Pattern[str]] = {}
 
 PACKAGE_NAME = re.compile(r'^name = "([^"]+)"$', re.M)
 PACKAGE_VERSION = re.compile(r'^version = "([^"]+)"$', re.M)
@@ -52,27 +41,16 @@ def packages_from_lock(text: str) -> list[tuple[str, str]]:
     return packages
 
 
-def check_lock(text: str, label: str, *, warn_unused: bool = True) -> list[str]:
+def check_lock(text: str, label: str) -> list[str]:
     errors: list[str] = []
-    seen_allowed: set[str] = set()
     for name, version in packages_from_lock(text):
         core = cargo_core_version(version)
         if not is_prerelease(version):
             continue
         pattern = ALLOWED_PRERELEASES.get(name)
         if pattern is not None and pattern.fullmatch(core):
-            seen_allowed.add(name)
             continue
         errors.append(f"{label}: unexpected prerelease {name} {version}")
-    if warn_unused:
-        for name in ALLOWED_PRERELEASES:
-            if name not in seen_allowed:
-                print(
-                    f"{label}: allowlist unused for {name}; "
-                    "if ssh-key 0.7.0 is stable and russh depends on it, "
-                    "remove the allowlist and close #64",
-                    file=sys.stderr,
-                )
     return errors
 
 
@@ -89,9 +67,9 @@ def find_lockfiles(root: Path) -> list[Path]:
 def self_test() -> int:
     cases: list[tuple[str, str, bool]] = [
         (
-            "allowed ssh-key rc",
+            "ssh-key rc is not allowed",
             '[[package]]\nname = "ssh-key"\nversion = "0.7.0-rc.11"\n',
-            True,
+            False,
         ),
         (
             "argon2 rc is not allowed",
@@ -102,11 +80,6 @@ def self_test() -> int:
             "wasi build metadata is not a prerelease",
             '[[package]]\nname = "wasip3"\nversion = "0.4.0+wasi-0.3.0-rc-2026-01-06"\n',
             True,
-        ),
-        (
-            "different ssh-key prerelease line is not allowed",
-            '[[package]]\nname = "ssh-key"\nversion = "0.8.0-rc.1"\n',
-            False,
         ),
         (
             "stable tree is fine",
@@ -121,7 +94,7 @@ def self_test() -> int:
     ]
     failed = 0
     for title, text, expect_ok in cases:
-        errors = check_lock(text, title, warn_unused=False)
+        errors = check_lock(text, title)
         ok = not errors
         if ok != expect_ok:
             failed += 1
@@ -164,7 +137,7 @@ def main() -> int:
         for error in errors:
             print(error, file=sys.stderr)
         return 1
-    print("prerelease guard: only allowlisted ssh-key 0.7.0-rc.* present")
+    print("prerelease guard: no unexpected prereleases")
     return 0
 
 
