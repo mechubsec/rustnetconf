@@ -48,7 +48,7 @@ cargo deny check bans sources licenses
 python3 .github/scripts/check-lockfile-prereleases.py
 ```
 
-`check-lockfile-prereleases.py` allowlists the `ssh-key 0.7.0-rc.*` crate that russh still exact-pins (issue #64) and fails if any other Cargo prerelease appears in a committed `Cargo.lock`. Drop the allowlist and close #64 when ssh-key 0.7.0 is stable and russh depends on it.
+`check-lockfile-prereleases.py` fails if a Cargo prerelease appears in a committed `Cargo.lock`. Its allowlist is empty; an exception goes in `ALLOWED_PRERELEASES` with the reason and the condition for removing it.
 
 ### Integration tests
 
