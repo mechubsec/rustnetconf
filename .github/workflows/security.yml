@@ -17,13 +17,12 @@ jobs:
   # Secret scan: the shared mechubsec workflow (pinned gitleaks binary; no
   # license needed, unlike gitleaks-action on org repos).
   secrets:
-    uses: mechubsec/.github/.github/workflows/gitleaks.yml@fb1a159c596bf2c57b9f6f1ff99f546463a6a84a
+    uses: mechubsec/.github/.github/workflows/gitleaks.yml@5bd65e878e3019a81f51dd9dd545933f059d6f76
 
-  # Pinned to the mechubsec/.github#10 merge commit on main. The old pin was a
-  # commit on #10's branch; once that branch was deleted Actions could no
-  # longer resolve it and every run of this workflow failed at startup.
+  # Same mechubsec/.github commit on main as the secret scan above. Pin only
+  # commits on main: a branch commit stops resolving once its branch is deleted.
   readme-version:
-    uses: mechubsec/.github/.github/workflows/readme-version.yml@ce2b282ca4f47da786bcc4c9464026c6cbc55550
+    uses: mechubsec/.github/.github/workflows/readme-version.yml@5bd65e878e3019a81f51dd9dd545933f059d6f76
 
   cargo:
     name: cargo-audit + cargo-deny
