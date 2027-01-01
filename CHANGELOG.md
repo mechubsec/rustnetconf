@@ -2,9 +2,11 @@
 
 Release notes for `rustnetconf`, `rustnetconf-cli`, and `rustnetconf-yang`. See the [README](README.md) for current usage.
 
-## Unreleased
+## What's New in v0.19.9
 
 **Fix: chassis clusters are detected again.** Detection matched `<multi-routing-engine-results>` literally, but the parsed reply carries `xmlns` attributes on that element, so `requires_open_configuration()` returned `false` on clusters.
+
+No API change.
 
 ## `rustnetconf-cli` 0.5.5
 
