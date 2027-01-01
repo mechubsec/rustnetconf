@@ -1346,7 +1346,7 @@ dependencies = [
 
 [[package]]
 name = "rustnetconf"
-version = "0.19.8"
+version = "0.19.9"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
