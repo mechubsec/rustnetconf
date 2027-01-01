@@ -526,10 +526,9 @@ fn build_russh_config() -> client::Config {
         ]),
         ..Preferred::default()
     };
-    client::Config {
-        preferred,
-        ..Default::default()
-    }
+    let mut config = client::Config::default();
+    config.preferred = preferred;
+    config
 }
 
 /// Shell-escape a string by wrapping it in single quotes and escaping
