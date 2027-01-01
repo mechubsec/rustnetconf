@@ -2,6 +2,12 @@
 
 Release notes for `rustnetconf`, `rustnetconf-cli`, and `rustnetconf-yang`. See the [README](README.md) for current usage.
 
+## `rustnetconf-cli` 0.5.5
+
+**Security: requires `rustnetconf` 0.19.8 and ships its lockfile with russh 0.67.1.** 0.5.4's packaged lockfile still pinned the older russh, so `cargo install --locked rustnetconf-cli` missed the SSH fixes listed under v0.19.8.
+
+No code change of its own.
+
 ## What's New in v0.19.8
 
 **Security: moves to russh 0.67.1 (`>=0.67.1, <0.68`).** Client-side fixes in that release: a server-opened channel is now rejected instead of being accepted and never freed (GHSA-m769-ww2m-fh88), a changed host key on rekey is now refused (GHSA-2g9f-8rqf-xc75), and unsolicited GSSAPI replies end the session (GHSA-m368-c43x-645j). The receive window is now refilled as data is read rather than on receipt.
