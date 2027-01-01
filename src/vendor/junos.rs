@@ -141,7 +141,8 @@ impl VendorProfile for JunosVendor {
     fn post_facts_hook(&self, _facts: &Facts, raw_response: &str) {
         // Chassis cluster devices wrap facts in <multi-routing-engine-results>.
         // Use this as a reliable signal for cluster mode.
-        if raw_response.contains("<multi-routing-engine-results>") {
+        // No closing `>`: the reply parser adds `xmlns` attributes to this root.
+        if raw_response.contains("<multi-routing-engine-results") {
             self.is_cluster.store(true, Ordering::Relaxed);
             tracing::info!("Junos chassis cluster detected");
         }
@@ -287,6 +288,27 @@ mod tests {
         vendor.post_facts_hook(&facts, response);
         assert!(vendor.is_cluster());
         assert!(vendor.requires_open_configuration());
+    }
+
+    /// The hook sees the parser's output, not the wire XML: the parser copies the
+    /// envelope's namespace declarations onto the payload root.
+    #[test]
+    fn test_cluster_detection_from_parsed_reply() {
+        let reply = r#"<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:junos="http://xml.juniper.net/junos/23.4R0/junos" message-id="1">
+<multi-routing-engine-results>
+<multi-routing-engine-item>
+<re-name>node0</re-name>
+<system-information><host-name>vsrx-node0</host-name></system-information>
+</multi-routing-engine-item>
+</multi-routing-engine-results>
+</rpc-reply>"#;
+        let crate::rpc::RpcReply::Data(data) = crate::rpc::parse_rpc_reply(reply, "1").unwrap()
+        else {
+            panic!("expected data reply");
+        };
+        let vendor = JunosVendor::default();
+        vendor.post_facts_hook(&Facts::default(), &data);
+        assert!(vendor.requires_open_configuration(), "parsed as: {data}");
     }
 
     #[test]

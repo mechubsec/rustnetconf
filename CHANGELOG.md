@@ -2,6 +2,10 @@
 
 Release notes for `rustnetconf`, `rustnetconf-cli`, and `rustnetconf-yang`. See the [README](README.md) for current usage.
 
+## Unreleased
+
+**Fix: chassis clusters are detected again.** Detection matched `<multi-routing-engine-results>` literally, but the parsed reply carries `xmlns` attributes on that element, so `requires_open_configuration()` returned `false` on clusters.
+
 ## `rustnetconf-cli` 0.5.5
 
 **Security: requires `rustnetconf` 0.19.8 and ships its lockfile with russh 0.67.1.** 0.5.4's packaged lockfile still pinned the older russh, so `cargo install --locked rustnetconf-cli` missed the SSH fixes listed under v0.19.8.
